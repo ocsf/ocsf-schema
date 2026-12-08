@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read  # to read the pull request's labels
 
 # A new push cancels the run for the previous one. Each label gets its own
 # group, so labels added together, as when a PR opens with labels, don't
@@ -19,9 +20,6 @@ concurrency:
 jobs:
   changelog:
     name: Check changelog file
-    # Maintainers add this label to changes that need no entry, such as
-    # description-only edits. A skipped job counts as passing.
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip changelog') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,7 +36,18 @@ jobs:
         with:
           python-version: "3.14"
 
+      # Maintainers add the skip label to changes that need no entry, such as
+      # description-only edits. The labels are read now, not from the event,
+      # because `gh pr create --label` adds them after the PR opens, so the
+      # opened event has none.
       - name: Check changelog files
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/changelog.py check --pr "$PR_NUMBER" --base HEAD^1
+        run: |
+          skip=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq 'any(.labels[]; .name == "skip changelog")')
+          if [ "$skip" = true ]; then
+            echo "The pull request has the skip changelog label, so the check is skipped."
+            exit 0
+          fi
+          python .github/scripts/changelog.py check --pr "$PR_NUMBER" --base HEAD^1

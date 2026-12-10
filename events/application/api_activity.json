@@ -37,7 +37,13 @@
     },
     "actor": {
       "group": "primary",
-      "requirement": "required",
+      "requirement": "recommended",
+      "profile": null
+    },
+    "ai_agent": {
+      "description": "The autonomous AI agent that initiated the API call. When an agent made the call, describe it here and use <code>actor</code> for the security principal the call was authenticated or authorized as, if there is one.",
+      "group": "primary",
+      "requirement": "recommended",
       "profile": null
     },
     "api": {
@@ -69,5 +75,11 @@
       "group": "primary",
       "requirement": "required"
     }
+  },
+  "constraints": {
+    "at_least_one": [
+      "actor",
+      "ai_agent"
+    ]
   }
 }

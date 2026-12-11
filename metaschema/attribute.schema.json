@@ -2,6 +2,7 @@
   "$id": "https://schema.ocsf.io/attribute.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Attribute",
+  "$comment": "Every key that dictionary-attribute.schema.json allows must also be allowed here: ocsf-validator merges dictionary entries into these attributes before the metaschema check.",
   "type": "object",
   "else": {
     "properties": {
@@ -69,6 +70,24 @@
     },
     "references": {
       "$ref": "references.schema.json"
+    },
+    "profile": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A profile name means the attribute applies only when that profile is applied. null means the attribute stays even when a profile is not applied, which keeps a native attribute visible after an $include. Omit the key when neither applies."
+    },
+    "type": {
+      "type": "string",
+      "description": "The data type for this attribute."
+    },
+    "is_array": {
+      "type": "boolean",
+      "description": "A flag used when the attribute represents an array of values rather than a single value."
+    },
+    "suppress_checks": {
+      "$ref": "dictionary-attribute.schema.json#/properties/suppress_checks"
     }
   },
   "then": {

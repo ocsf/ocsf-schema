@@ -638,7 +638,7 @@
     },
     "authority_uid": {
       "caption": "Authority ID",
-      "description": "The unique identifier of the authority that produced an attestation. See specific usage.",
+      "description": "The unique identifier of an authority, such as the authority that produced an attestation or made an authorization decision. See specific usage.",
       "type": "string_t"
     },
     "authorizations": {
@@ -2231,6 +2231,22 @@
       "description": "Decision/outcome of the authorization mechanism (e.g. Approved, Denied)",
       "type": "string_t"
     },
+    "decision_id": {
+      "caption": "Decision ID",
+      "description": "The normalized identifier of a decision. See specific usage.",
+      "sibling": "decision",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The decision is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The decision is not mapped. See the <code>decision</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
     "delay": {
       "caption": "Root Delay",
       "description": "The total round-trip delay to the reference clock in milliseconds.",
@@ -3672,6 +3688,27 @@
       "caption": "Identity Activity Metrics",
       "description": "Describes usage activity and other metrics of an Identity i.e. AWS IAM User, GCP IAM Principal, etc.",
       "type": "identity_activity_metrics"
+    },
+    "identity_basis": {
+      "caption": "Identity Basis",
+      "description": "How a principal was identified, normalized to the caption of the <code>identity_basis_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "identity_basis_id": {
+      "caption": "Identity Basis ID",
+      "description": "The normalized identifier of how a principal was identified. See specific usage.",
+      "sibling": "identity_basis",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The identity basis is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The identity basis is not mapped. See the <code>identity_basis</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "idle_timeout": {
       "caption": "SSO Idle Timeout",
@@ -6358,6 +6395,11 @@
       "caption": "Read Count",
       "description": "The read count. See specific usage.",
       "type": "integer_t"
+    },
+    "reason": {
+      "caption": "Reason",
+      "description": "The reason given by the source for an outcome. See specific usage.",
+      "type": "string_t"
     },
     "received_time": {
       "caption": "Received Time",

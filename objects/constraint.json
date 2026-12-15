@@ -1,0 +1,145 @@
+{
+  "caption": "Constraint",
+  "description": "A bound on delegated authority: a limit the delegation's grant placed on what the delegate may do, such as a spend ceiling, a usage quota, a rate, a validity window, or an allowlist of targets. Carries the bound as issued and, when recorded at an enforcement point, the consumption against it and whether the action was within it. A consumer that finds a constraint whose <code>type_id</code> is Unknown or Other, or one with <code>is_applied</code> false, must not infer that the action was within that bound: an unevaluated constraint is not a satisfied one. This records a grant's terms and their evaluation; it is not a policy language.",
+  "extends": "object",
+  "name": "constraint",
+  "attributes": {
+    "allowed_targets": {
+      "description": "The targets the delegate may act against, as the grant expressed them, for an Allowed Target constraint. Each element is one permitted target, such as a payee identifier, a capability name, an API endpoint, or a data region.",
+      "requirement": "optional"
+    },
+    "consumed_amount": {
+      "description": "The cumulative amount consumed against this constraint as of this event, in the same unit as <code>max_amount</code>. Populated at evaluation time.",
+      "requirement": "optional"
+    },
+    "currency": {
+      "description": "The ISO 4217 alphabetic code of the currency the amounts are expressed in. Populate when <code>unit_id</code> is Currency Minor Unit; omit otherwise.",
+      "requirement": "optional"
+    },
+    "desc": {
+      "description": "A human-readable statement of the bound, for a constraint whose full expression is not machine-checkable.",
+      "requirement": "optional"
+    },
+    "end_time": {
+      "description": "The end of the window during which the delegate may exercise authority under this constraint, for a Validity Window constraint.",
+      "requirement": "optional"
+    },
+    "expiration_time": {
+      "description": "The time this constraint itself lapses, where that differs from <code>end_time</code>.",
+      "requirement": "optional"
+    },
+    "is_applied": {
+      "description": "Indicates whether this constraint was evaluated at the decision point that produced the event. Populated at evaluation time.",
+      "requirement": "recommended"
+    },
+    "is_satisfied": {
+      "description": "Indicates whether the action was within this constraint. Meaningful only when <code>is_applied</code> is true. Populated at evaluation time.",
+      "requirement": "recommended"
+    },
+    "max_amount": {
+      "description": "The upper bound, in the unit given by <code>unit_id</code>. Always an integer: for currency it is expressed in minor units, so the value is exact under canonical serialization.",
+      "requirement": "optional"
+    },
+    "min_amount": {
+      "description": "The lower bound, in the unit given by <code>unit_id</code>.",
+      "requirement": "optional"
+    },
+    "remaining_amount": {
+      "description": "The amount still available under this constraint as of this event, in the same unit as <code>max_amount</code>. Populate when the producer holds a remaining balance, whether or not it also holds the consumed amount. Populated at evaluation time.",
+      "requirement": "optional"
+    },
+    "start_time": {
+      "description": "The start of the window during which the delegate may exercise authority under this constraint, for a Validity Window constraint.",
+      "requirement": "optional"
+    },
+    "type": {
+      "description": "The kind of bound, normalized to the caption of the <code>type_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "type_id": {
+      "description": "The normalized identifier of the kind of bound this constraint places on the delegation.",
+      "requirement": "required",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The kind of bound is unknown. A consumer must not infer that an action was within an unknown bound."
+        },
+        "1": {
+          "caption": "Spend Ceiling",
+          "description": "A cumulative limit on magnitude across the life of the delegation."
+        },
+        "2": {
+          "caption": "Transaction Amount",
+          "description": "A limit on the magnitude of a single action, independent of the cumulative total."
+        },
+        "3": {
+          "caption": "Usage Quota",
+          "description": "A cumulative limit on a count, such as actions, tokens, bytes, or records."
+        },
+        "4": {
+          "caption": "Rate",
+          "description": "A limit on magnitude or count per unit of time."
+        },
+        "5": {
+          "caption": "Validity Window",
+          "description": "A time window outside which the delegation conveys no authority."
+        },
+        "6": {
+          "caption": "Allowed Target",
+          "description": "An allowlist of the parties, capabilities, endpoints, or regions the delegate may act against."
+        },
+        "7": {
+          "caption": "Scope",
+          "description": "A set of named permissions, the form the delegation's <code>scopes</code> attribute carries."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The kind of bound is not mapped. See the <code>type</code> attribute, which contains a data source specific value. A consumer must not infer that an action was within an unmapped bound."
+        }
+      }
+    },
+    "uid": {
+      "caption": "Constraint ID",
+      "description": "The identifier of this constraint within its delegation, stable for the life of the delegation. Lets consumption recorded on a later event refer back to the bound it is counted against.",
+      "requirement": "recommended"
+    },
+    "unit": {
+      "description": "The unit the amounts count, normalized to the caption of the <code>unit_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "unit_id": {
+      "description": "The normalized identifier of the unit that <code>max_amount</code>, <code>min_amount</code>, <code>consumed_amount</code>, and <code>remaining_amount</code> count.",
+      "requirement": "recommended",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The unit is unknown."
+        },
+        "1": {
+          "caption": "Currency Minor Unit",
+          "description": "The smallest unit of the currency named by <code>currency</code>, such as cents."
+        },
+        "2": {
+          "caption": "Count",
+          "description": "A count of discrete actions, calls, or records."
+        },
+        "3": {
+          "caption": "Token",
+          "description": "Model tokens."
+        },
+        "4": {
+          "caption": "Byte",
+          "description": "Bytes of data."
+        },
+        "5": {
+          "caption": "Second",
+          "description": "Seconds of time."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The unit is not mapped. See the <code>unit</code> attribute, which contains a data source specific value."
+        }
+      }
+    }
+  }
+}

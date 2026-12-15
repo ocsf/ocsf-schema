@@ -337,6 +337,12 @@
       "description": "Indicates whether all privileges in a set, list, collection or group are unused. See specific usage.",
       "type": "boolean_t"
     },
+    "allowed_targets": {
+      "caption": "Allowed Targets",
+      "description": "The targets that an allowlist permits, such as payee identifiers, capability names, API endpoints, or data regions. Each element is one permitted target. See specific usage.",
+      "type": "string_t",
+      "is_array": true
+    },
     "altitude_ceiling": {
       "caption": "Altitude Ceiling",
       "description": "Maximum altitude (WGS-84 HAE) for a group or an Intent-Based Network Participant. Measured in meters. Special Values: <code>Invalid</code>, <code>No Value</code>, or <code>Unknown: -1000 m</code>.",
@@ -1741,6 +1747,17 @@
       "description": "The network connection identifier.",
       "type": "string_t"
     },
+    "constraints": {
+      "caption": "Constraints",
+      "description": "The bounds that apply to a grant of authority. Each element is one bound and, where evaluated, the consumption against it. See specific usage.",
+      "type": "constraint",
+      "is_array": true
+    },
+    "consumed_amount": {
+      "caption": "Consumed Amount",
+      "description": "The cumulative amount consumed against a bound. See specific usage.",
+      "type": "long_t"
+    },
     "container": {
       "caption": "Container",
       "description": "The information describing an instance of a container. A container is a prepackaged, portable system image that runs isolated on an existing system using a container runtime like containerd.",
@@ -2014,6 +2031,11 @@
       "caption": "Cumulative Traffic",
       "description": "The cumulative network traffic. See specific usage.",
       "type": "network_traffic"
+    },
+    "currency": {
+      "caption": "Currency",
+      "description": "The ISO 4217 alphabetic currency code, for example <code>USD</code>. See specific usage.",
+      "type": "string_t"
     },
     "customer_uid": {
       "caption": "Customer UID",
@@ -4138,6 +4160,11 @@
       "description": "The indication of whether the event or object represents a renewal. See specific usage.",
       "type": "boolean_t"
     },
+    "is_satisfied": {
+      "caption": "Satisfied",
+      "description": "Indicates whether an evaluated condition was met. See specific usage.",
+      "type": "boolean_t"
+    },
     "is_secure": {
       "caption": "Secure",
       "description": "The cookie attribute indicates that cookies are sent to the server only when the request is encrypted using the HTTPS protocol.",
@@ -4950,6 +4977,11 @@
       "description": "The location of the matched data in the source which resulted in the triggered firewall rule. For example: HEADER.",
       "type": "string_t"
     },
+    "max_amount": {
+      "caption": "Maximum Amount",
+      "description": "The upper bound of an amount. See specific usage.",
+      "type": "long_t"
+    },
     "meets_criteria": {
       "caption": "Meets Criteria",
       "description": "Determines if an assessment, control, policy, or otherwise meets its assessment criteria. See specific usage.",
@@ -5014,6 +5046,11 @@
       "caption": "MIME type",
       "description": "The Multipurpose Internet Mail Extensions (MIME) type of the data, if applicable.  See specific usage.",
       "type": "string_t"
+    },
+    "min_amount": {
+      "caption": "Minimum Amount",
+      "description": "The lower bound of an amount. See specific usage.",
+      "type": "long_t"
     },
     "minimum_ttl": {
       "caption": "Minimum TTL",
@@ -6492,6 +6529,11 @@
       "caption": "Software Release Details",
       "description": "Release is the number of times a version of the software has been packaged.",
       "type": "string_t"
+    },
+    "remaining_amount": {
+      "caption": "Remaining Amount",
+      "description": "The amount still available under a bound. See specific usage.",
+      "type": "long_t"
     },
     "remediation": {
       "caption": "Remediation Guidance",
@@ -8370,6 +8412,27 @@
       "caption": "Unique Malware Count",
       "description": "The number of unique malware detected during a scan. See specific usage.",
       "type": "integer_t"
+    },
+    "unit": {
+      "caption": "Unit",
+      "description": "The unit of measure, normalized to the caption of the <code>unit_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "type": "string_t"
+    },
+    "unit_id": {
+      "caption": "Unit ID",
+      "description": "The normalized identifier of a unit of measure. See specific usage.",
+      "sibling": "unit",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The unit is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The unit is not mapped. See the <code>unit</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "unmanned_aerial_system": {
       "caption": "Unmanned Aerial System",

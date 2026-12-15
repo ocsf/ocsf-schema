@@ -20,6 +20,10 @@
       "description": "The unique identifier of the trusted issuing authority (e.g., an OAuth authorization server, cloud STS, IAM broker, orchestration gateway, or SDK wrapper) that generated this delegation. Enables verification that delegation IDs were issued by an authorized component rather than self-asserted by the delegate.",
       "requirement": "recommended"
     },
+    "modified_time": {
+      "description": "The time the delegation's lifecycle state last changed, for example the time it was revoked or suspended.",
+      "requirement": "optional"
+    },
     "parent_uid": {
       "caption": "Parent Delegation ID",
       "description": "The delegation identifier of the parent delegation, if this delegation was created by re-delegating authority to another party (e.g., a downstream service or automated process). This creates a parent-child relationship that enables tracking the complete chain of delegation ancestry. Does not indicate that the delegate was instantiated or spawned by the parent's delegate; that relationship, if any, is tracked separately.",
@@ -28,6 +32,46 @@
     "scopes": {
       "description": "The authorization scopes granted at this delegation node, bounding what the delegate is authorized to do on the principal's behalf (e.g., OAuth scope labels). Comparing a delegation's scopes with its parent's scopes reveals scope attenuation across the chain.",
       "requirement": "optional"
+    },
+    "status": {
+      "caption": "Status",
+      "description": "The delegation's lifecycle state, normalized to the caption of the <code>status_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "status_detail": {
+      "description": "Additional detail about the lifecycle state, such as the reason a delegation was revoked or suspended.",
+      "requirement": "optional"
+    },
+    "status_id": {
+      "caption": "Status ID",
+      "description": "The normalized identifier of the delegation's lifecycle state, as known to the producer at the time of the event. A producer that did not check the state omits this attribute or sets Unknown; a consumer must not read an absent or Unknown state as Active.",
+      "requirement": "optional",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The lifecycle state of the delegation is unknown."
+        },
+        "1": {
+          "caption": "Active",
+          "description": "The delegation conveyed authority at the time of the event."
+        },
+        "2": {
+          "caption": "Expired",
+          "description": "The delegation's <code>expiration_time</code> had passed at the time of the event."
+        },
+        "3": {
+          "caption": "Revoked",
+          "description": "The issuing authority or the principal withdrew the delegation before it expired. A revoked delegation is not reinstated."
+        },
+        "4": {
+          "caption": "Suspended",
+          "description": "The delegation is temporarily withheld and may be reinstated."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The lifecycle state is not mapped. See the <code>status</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "uid": {
       "caption": "Delegation ID",

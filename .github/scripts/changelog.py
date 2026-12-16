@@ -38,7 +38,15 @@ SKIP_LABEL = "skip changelog"
 
 # Sections as CHANGELOG.md lists them. Added and Improved group their entries
 # under a sub-heading; the other sections take entries directly.
-SECTIONS = ["Added", "Improved", "Bugfixes", "Deprecated", "Breaking changes", "Misc"]
+SECTIONS = [
+    "Added",
+    "Improved",
+    "Descriptions",
+    "Bugfixes",
+    "Deprecated",
+    "Breaking changes",
+    "Misc",
+]
 SECTIONS_WITH_KINDS = {"Added", "Improved"}
 KINDS = [
     "Categories",
@@ -472,8 +480,8 @@ def check_pull_request(pr: int, base: str) -> list[Problem]:
     return [
         Problem(
             f"Add `{expected}` describing this change; see changelog.d/README.md. "
-            "If the change doesn't need an entry, for example it only edits "
-            f"descriptions, a maintainer can add the `{SKIP_LABEL}` label."
+            "If the change doesn't need an entry, for example it only fixes "
+            f"typos, a maintainer can add the `{SKIP_LABEL}` label."
         )
     ]
 

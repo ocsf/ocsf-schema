@@ -135,18 +135,25 @@ Array attributes should describe what each element represents, not just
 "A list of X."
 
 ### 6. CHANGELOG Conventions
-**Description-only edits do NOT require a CHANGELOG entry.** By project
-convention, updating the `description` (or `caption`) of an *existing*
-attribute, object, or class is a documentation change and is intentionally
-NOT logged. NEVER flag a "missing CHANGELOG entry" for a description/caption
-update. Only new attributes/objects/classes, deprecations, removals, and
-type/structural/behavioral changes warrant a CHANGELOG entry.
+**Description changes go under the `Descriptions` section.** A change to the
+`description` (or `caption`) of an *existing* category, class, profile,
+object, attribute, or enum value is listed under `### Descriptions`, which
+has no subsections. This includes a description override in a class or
+object, and a correction of a wrong description (not `Bugfixes`). When a PR
+also adds or changes something else, its description changes are still
+listed under `Descriptions`, as entries of their own. A new item's caption
+and description are part of its `Added` entry, not a `Descriptions` entry.
+- Flag a changed description or caption of an existing item that changes
+  what it says when no `Descriptions` entry covers it, and a description
+  change listed under another section.
+- NEVER flag a missing entry for an edit that only fixes typos, grammar, or
+  formatting: those need no entry.
 
 Entries go in `changelog.d/<PR number>.md`, one file per pull request, and
 are merged into CHANGELOG.md at release. For an entry in one of these files:
 - Check that it describes the change accurately and sits under the correct
-  section (Added/Improved/Bugfixes/etc.) and subsection (Objects/Dictionary
-  Attributes/etc.).
+  section (Added/Improved/Descriptions/Bugfixes/etc.) and, for Added and
+  Improved, subsection (Objects/Dictionary Attributes/etc.).
 - Do NOT flag its formatting or a missing PR link: the Changelog check
   validates the file name, headings, and list format, and the PR link is
   added from the file name at release.
@@ -154,8 +161,9 @@ are merged into CHANGELOG.md at release. For an entry in one of these files:
 An entry added to CHANGELOG.md directly (older PRs do this) MUST:
 - End with a PR reference link: `[#NNNN](https://github.com/ocsf/ocsf-schema/pull/NNNN)`
 - Use `1.` numbering with 2-space indent under `####` subsections
-- Be placed under the correct section (Added/Improved/Bugfixes/etc.) and
-  subsection (Objects/Dictionary Attributes/etc.)
+- Be placed under the correct section (Added/Improved/Descriptions/Bugfixes/
+  etc.) and, for Added and Improved, subsection (Objects/Dictionary
+  Attributes/etc.)
 
 ### 7. Machine Comprehension
 Descriptions should be specific enough for an LLM to correctly populate the
@@ -314,9 +322,10 @@ Numbered list. Each item:
 If no anti-patterns are found, omit this section entirely.
 
 ### CHANGELOG Issues
-List any convention violations. Do NOT report a missing CHANGELOG entry for
-description-only or caption-only edits to existing schema elements (see
-criterion 6). Omit this section entirely if there are no violations.
+List any convention violations. Report a missing or misplaced `Descriptions`
+entry only as criterion 6 describes, and never for an edit that only fixes
+typos, grammar, or formatting. Omit this section entirely if there are no
+violations.
 
 ### Normative / Neutrality Issues
 Findings for criteria 13–16. Numbered list. Each item:

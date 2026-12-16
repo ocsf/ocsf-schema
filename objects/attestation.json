@@ -20,7 +20,7 @@
       "requirement": "recommended"
     },
     "is_final": {
-      "description": "Indicates that the producer declares this event to be the last it will emit on this attestation's <code>chain_uid</code>, for example when it closes a chain at key rotation or log rollover. Set only on the final event of a chain, and never speculatively; once it is set, the producer emits no further events under that <code>chain_uid</code>. An absent value means unknown: a consumer must not read its absence as either a continuing or an ended chain.",
+      "description": "Indicates that the producer declares this event to be the last it will emit on this attestation's <code>chain_uid</code>, for example when it closes a chain at key rotation or log rollover. Set it only on the final event of a chain, and never speculatively; once <code>is_final</code> is true, the producer emits no further events under that <code>chain_uid</code>. A value of false makes no end declaration, and a consumer can't infer from it that the chain continues. An absent value means unknown: a consumer must not read its absence as either a continuing or an ended chain.",
       "requirement": "optional"
     },
     "prev_event": {

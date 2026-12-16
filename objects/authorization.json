@@ -4,12 +4,80 @@
   "extends": "object",
   "name": "authorization",
   "attributes": {
+    "authority_uid": {
+      "description": "The unique identifier of the authority that made the decision, such as a policy decision point, an authorization server, or an agent gateway.",
+      "requirement": "optional"
+    },
     "decision": {
-      "description": "Authorization Result/outcome, e.g. allowed, denied.",
+      "description": "The authorization decision, normalized to the caption of the <code>decision_id</code> value, for example <code>Allow</code> when <code>decision_id</code> is 1 or <code>Deny</code> when it is 2. In the case of 'Other' (99), it is defined by the event source, for example <code>Indeterminate</code> from a policy decision point whose result isn't mapped. A source that reports only a decision string can still populate <code>decision</code> without <code>decision_id</code>.",
       "requirement": "recommended"
+    },
+    "decision_id": {
+      "description": "The normalized identifier of the authorization decision.",
+      "requirement": "recommended",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The authorization decision is unknown."
+        },
+        "1": {
+          "caption": "Allow",
+          "description": "The authority permitted the request."
+        },
+        "2": {
+          "caption": "Deny",
+          "description": "The authority refused the request."
+        },
+        "3": {
+          "caption": "Challenge",
+          "description": "The authority required further verification before deciding, such as step-up authentication or human approval."
+        },
+        "4": {
+          "caption": "Not Applicable",
+          "description": "No policy known to the authority applied to the request."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The authorization decision is not mapped. See the <code>decision</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "identity_basis": {
+      "description": "How the principal the decision was made for was identified to the authority, normalized to the caption of the <code>identity_basis_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "identity_basis_id": {
+      "description": "The normalized identifier of how the principal the decision was made for was identified to the authority. Lets a consumer find decisions that rested on a name or label rather than on a verified identifier.",
+      "requirement": "optional",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "How the principal was identified is unknown."
+        },
+        "1": {
+          "caption": "Verified Identifier",
+          "description": "A stable identifier that the authority verified, such as a validated token subject, a certificate subject, or an attested workload identity."
+        },
+        "2": {
+          "caption": "Asserted Identifier",
+          "description": "A stable identifier supplied by the caller that the authority did not verify."
+        },
+        "3": {
+          "caption": "Display Name",
+          "description": "A human-readable name or label only, such as a display name in a message or a name field in agent metadata."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "How the principal was identified is not mapped. See the <code>identity_basis</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "policy": {
       "description": "Details about the Identity/Access management policies that are applicable.",
+      "requirement": "optional"
+    },
+    "reason": {
+      "description": "The reason the authority gave for the decision, as reported by the source, such as the policy statement or condition that determined it.",
       "requirement": "optional"
     }
   }

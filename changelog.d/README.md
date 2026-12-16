@@ -15,20 +15,20 @@ Use the headings from `CHANGELOG.md`, and write each entry as a list item. Don't
 #### Dictionary Attributes
 - Added `ssid`, `bssid`, `band` and `band_id` attributes.
 
-### Descriptions
+### Description changes
 - Corrected the `type_uid` example in the `observable` object's description.
 ```
 
 | Section | Sub-heading |
 |---|---|
 | `### Added`, `### Improved` | Required, one of: `#### Categories`, `#### Event Classes`, `#### Profiles`, `#### Objects`, `#### Observables`, `#### Platform Extensions`, `#### Dictionary Attributes` |
-| `### Descriptions`, `### Bugfixes`, `### Deprecated`, `### Breaking changes`, `### Misc` | None: entries go directly under the section |
+| `### Description changes`, `### Bugfixes`, `### Deprecated`, `### Breaking changes`, `### Misc` | None: entries go directly under the section |
 
 An entry can wrap onto several lines; they're joined into one. Write entries the way the existing ones in `CHANGELOG.md` are written: start with what changed, such as `Added`, `Changed` or `Deprecated`, and put schema names in backticks.
 
 ## Description changes
 
-A change to the caption or description of an existing item (a category, event class, profile, object, attribute or enum value) goes under `### Descriptions`. This includes overriding an attribute's description in an event class or object, and correcting a description that's wrong; `### Bugfixes` is for other errors, such as a wrong type or constraint. When a pull request also adds or changes something else, its description changes still go under `### Descriptions`, as entries of their own, so every description change is listed in one place. A new item's caption and description are part of its `### Added` entry. The section has no sub-headings, so name the item in the entry, as the example above does.
+A change to the caption or description of an existing item (a category, event class, profile, object, attribute or enum value) goes under `### Description changes`. This includes overriding an attribute's description in an event class or object, and correcting a description that's wrong; `### Bugfixes` is for other errors, such as a wrong type or constraint. When a pull request also adds or changes something else, its description changes still go under `### Description changes`, as entries of their own, so every description change is listed in one place. A new item's caption and description are part of its `### Added` entry. The section has no sub-headings, so name the item in the entry, as the example above does.
 
 ## When you don't need one
 

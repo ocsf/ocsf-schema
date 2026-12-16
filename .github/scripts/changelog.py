@@ -41,7 +41,7 @@ SKIP_LABEL = "skip changelog"
 SECTIONS = [
     "Added",
     "Improved",
-    "Descriptions",
+    "Description changes",
     "Bugfixes",
     "Deprecated",
     "Breaking changes",

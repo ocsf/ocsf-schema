@@ -4,6 +4,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Dictionary Attribute",
   "type": "object",
+  "if": {
+    "required": [
+      "sibling"
+    ]
+  },
+  "then": {
+    "properties": {
+      "type": {
+        "not": {
+          "const": "string_t"
+        }
+      }
+    }
+  },
   "properties": {
     "@deprecated": {
       "$ref": "deprecated.schema.json"

@@ -1,7 +1,7 @@
 {
   "uid": 9,
   "caption": "AI Agent Activity",
-  "description": "AI Agent Activity events describe the behavior of autonomous AI agents.",
+  "description": "AI Agent Activity events describe the lifecycle and actions of an autonomous AI agent: its sessions and sub-agents, the prompts it receives, the tools it uses and asks permission for, the end of each turn, and context compaction. Details come from the <code>ai_operation</code> profile, which the Application category applies: <code>ai_agent</code> identifies the agent and its instance, <code>ai_capability</code> the tool, <code>ai_status</code> the stop reason and permission result, and <code>message_context</code> the prompt and conversation.",
   "extends": "application",
   "name": "ai_agent_activity",
   "attributes": {
@@ -9,77 +9,80 @@
       "enum": {
         "1": {
           "caption": "Session Start",
-          "description": "The agent has started or resumed a session. Refer to the <code>ai_agent_session_start_info</code> object for details."
+          "description": "The agent has started or resumed a session. <code>ai_agent.instance_uid</code> identifies the session's agent instance, and <code>message_context.uid</code> the conversation, when the source has one."
         },
         "2": {
           "caption": "Session End",
-          "description": "An agent session has ended. Refer to the <code>ai_agent_session_end_info</code> object for details."
+          "description": "An agent session has ended. <code>ai_agent.instance_uid</code> identifies the agent instance whose session ended."
         },
         "3": {
           "caption": "Subagent Start",
-          "description": "The agent has started a sub-agent. Refer to the <code>ai_subagent_start_info</code> object for details."
+          "description": "The agent has started a sub-agent. <code>ai_agent</code> describes the sub-agent, and <code>ai_agent.parent_instance_uid</code> names the agent instance that started it."
         },
         "4": {
           "caption": "Subagent Stop",
-          "description": "A sub-agent has stopped. Refer to the <code>ai_subagent_stop_info</code> object for details."
+          "description": "A sub-agent has stopped. <code>ai_agent</code> describes the sub-agent, <code>ai_agent.parent_instance_uid</code> names the agent instance that started it, and <code>ai_status.stop_reason_id</code> records why it stopped."
         },
         "5": {
           "caption": "User Prompt Submit",
-          "description": "The user has submitted a prompt to the agent. Refer to the <code>ai_agent_user_prompt_submit_info</code> object for details."
+          "description": "The user has submitted a prompt to the agent. The prompt is carried in <code>message_context.prompt_text</code>, with <code>message_context.ai_role_id</code> set to <code>User</code>."
         },
         "6": {
           "caption": "Permission Request",
-          "description": "The agent has requested permission to make a tool call. Refer to the <code>ai_agent_permission_request_info</code> object for details."
+          "description": "The agent has requested permission to make a tool call. <code>ai_capability</code> identifies the tool. When the request is recorded before a decision exists, <code>ai_status.permission_result_id</code> is absent; it is set on the event that records the decision."
         },
         "7": {
           "caption": "Tool Use",
-          "description": "The agent has made or is about to make a tool call. Refer to the <code>ai_agent_tool_use_info</code> object for details."
+          "description": "The agent has made, or is about to make, a tool call. <code>ai_capability</code> identifies the tool, with <code>ai_capability.type_id</code> set to <code>Tool</code>, and <code>ai_capability.transaction_uid</code> correlates the call with its result. <code>is_pre_occurrence</code> is <code>true</code> when the event is recorded before the call."
         },
         "8": {
           "caption": "Stop",
-          "description": "A turn has stopped due to natural completion, failure, or interruption by the user. Refer to the <code>ai_agent_stop_info</code> object for details."
+          "description": "An agent turn has ended. A turn is the agent's work on one user prompt, which may span several model completions and tool calls, and ends when the agent returns control to the user. <code>ai_status.stop_reason_id</code> records why, for example <code>End of Turn</code>, <code>Interrupt</code> or <code>Token Limit</code>. A turn that ended in an unrecoverable failure sets <code>status_id</code> to <code>Failure</code>."
         },
         "9": {
           "caption": "Compact",
-          "description": "The agent has compacted or is about to compact its context. Refer to the <code>ai_agent_compact_info</code> object for details."
+          "description": "The agent has compacted, or is about to compact, its context. <code>is_pre_occurrence</code> is <code>true</code> when the event is recorded before the compaction."
         }
       }
     },
-    "ai_agent_compact_info": {
+    "ai_agent": {
+      "description": "The AI agent that performed the activity. For <code>Subagent Start</code> and <code>Subagent Stop</code>, the sub-agent.",
+      "group": "primary",
+      "requirement": "required",
+      "profile": null
+    },
+    "ai_capability": {
+      "description": "The tool the agent used or asked permission to use, for <code>Tool Use</code> and <code>Permission Request</code>.",
+      "group": "primary",
+      "profile": "ai_operation",
+      "requirement": "recommended"
+    },
+    "ai_status": {
+      "description": "The stop reason for <code>Stop</code> and <code>Subagent Stop</code>, and the permission result for <code>Permission Request</code> once a decision exists.",
+      "group": "primary",
+      "profile": "ai_operation",
+      "requirement": "recommended"
+    },
+    "ai_tool_input": {
+      "description": "The arguments the agent passed, or is about to pass, to the tool, for <code>Tool Use</code> and <code>Permission Request</code>. A serialized JSON string from the event source is deserialized exactly once, and JSON text inside the resulting string values is left as text. See the <code>ai_tool_input</code> dictionary attribute for the full rule. Producers may omit or truncate large arguments.",
       "group": "context",
       "requirement": "optional"
     },
-    "ai_agent_permission_request_info": {
+    "ai_tool_response": {
+      "description": "The result the tool returned to the agent, for <code>Tool Use</code>. A serialized JSON string from the event source is deserialized exactly once, and JSON text inside the resulting string values is left as text. See the <code>ai_tool_response</code> dictionary attribute for the full rule. Absent when <code>is_pre_occurrence</code> is <code>true</code>. Producers may omit or truncate large results.",
       "group": "context",
       "requirement": "optional"
     },
-    "ai_agent_session_end_info": {
+    "is_pre_occurrence": {
+      "description": "Indicates the event was recorded before the activity took place, for <code>Tool Use</code> and <code>Compact</code>, for example by a hook that runs before a tool call. <code>false</code> or absent means the activity has occurred.",
       "group": "context",
       "requirement": "optional"
     },
-    "ai_agent_session_start_info": {
+    "message_context": {
+      "description": "The conversation the activity belongs to, and for <code>User Prompt Submit</code> the prompt text and role.",
       "group": "context",
-      "requirement": "optional"
-    },
-    "ai_agent_stop_info": {
-      "group": "context",
-      "requirement": "optional"
-    },
-    "ai_agent_tool_use_info": {
-      "group": "context",
-      "requirement": "optional"
-    },
-    "ai_agent_user_prompt_submit_info": {
-      "group": "context",
-      "requirement": "optional"
-    },
-    "ai_subagent_start_info": {
-      "group": "context",
-      "requirement": "optional"
-    },
-    "ai_subagent_stop_info": {
-      "group": "context",
-      "requirement": "optional"
+      "profile": "ai_operation",
+      "requirement": "recommended"
     }
   }
 }

@@ -1,11 +1,11 @@
 {
   "caption": "AI Approval",
-  "description": "A human approval of a single operation that an AI agent proposed, such as a tool call, recorded as the request presented to an approver and the decision made on it. Records who decided, how the approver's identity was established, and the channel the decision was collected through, together with a fingerprint that binds the approval to the operation it covers. The runtime's own allow or deny outcome for the operation remains in <code>ai_status.permission_result_id</code>, and the authority the agent held remains in <code>delegation</code>. An approval of the issuance of a delegation is a different act and is not recorded here.",
+  "description": "One decision on a request to approve a single operation that an AI agent proposed, such as a tool call. Records the request presented to the approver, the decision, who decided, how the approver's identity was established, and the channel the decision was collected through, together with a fingerprint that binds the approval to the operation it covers. Each object holds one decision: an operation that needs several decisions, such as approvals from two people, carries one object per decision in the <code>ai_operation</code> profile's <code>ai_approvals</code> array. The runtime's own allow or deny outcome for the operation remains in <code>ai_status.permission_result_id</code>, and the authority the agent held remains in <code>delegation</code>. An approval of the issuance of a delegation is a different act and is not recorded here.",
   "extends": "object",
   "name": "ai_approval",
   "attributes": {
     "approver": {
-      "description": "The user who made the approval decision. Absent while the request is Pending, and absent when the decision was made by a policy engine without a person (<code>channel_id</code> 4).",
+      "description": "The user who made this decision. Absent while the request is Pending, and absent when the decision was made by a policy engine without a person (<code>channel_id</code> 4), so a Policy decision does not count as a person.",
       "requirement": "recommended"
     },
     "approver_verification": {
@@ -39,6 +39,36 @@
         "99": {
           "caption": "Other",
           "description": "The method is not mapped. See the <code>approver_verification</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "binding_check": {
+      "description": "The result of the binding check made when the operation ran, normalized to the caption of the <code>binding_check_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "binding_check_id": {
+      "description": "The normalized result of the check that the component running the operation, such as the agent runtime or a gateway, made at execution time: whether the operation it was about to run matched <code>fingerprint</code>. Populate only from that component's own record of the check. A consumer that compares fingerprints afterwards does not set this attribute, because a later comparison does not show whether the check was made before the operation ran. Absent means that no result was recorded; it does not show whether a check was made.",
+      "requirement": "optional",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The result of the binding check is unknown."
+        },
+        "1": {
+          "caption": "Matched",
+          "description": "The component running the operation compared it with <code>fingerprint</code> before it ran, and they matched."
+        },
+        "2": {
+          "caption": "Mismatched",
+          "description": "The component running the operation compared it with <code>fingerprint</code> before it ran, and they did not match."
+        },
+        "3": {
+          "caption": "Not Checked",
+          "description": "The component running the operation reported that it did not compare the operation with <code>fingerprint</code> before it ran."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The binding check result is not mapped. See the <code>binding_check</code> attribute, which contains a data source specific value."
         }
       }
     },
@@ -93,7 +123,7 @@
       "requirement": "optional"
     },
     "fingerprint": {
-      "description": "The fingerprint of the canonical serialization of the operation presented to the approver, such as the capability name and its arguments. A consumer compares it with the fingerprint of the executed operation to confirm that the operation that ran is the one that was approved.",
+      "description": "The fingerprint of the canonical serialization of the operation presented to the approver, such as the capability name and its arguments. It binds the approval to the operation it covers. Whether the operation that ran was checked against it at execution time is recorded in <code>binding_check_id</code>.",
       "requirement": "recommended"
     },
     "policy": {
@@ -144,7 +174,7 @@
     },
     "uid": {
       "caption": "Approval ID",
-      "description": "The unique identifier of the approval request, assigned by the system that requested approval. The request, the decision, and the approved operation can be correlated on this identifier.",
+      "description": "The unique identifier of the approval request, assigned by the system that requested approval. Every decision on the same request carries the same value, so the request, its decisions, and the approved operation can be correlated on this identifier.",
       "requirement": "recommended"
     }
   }

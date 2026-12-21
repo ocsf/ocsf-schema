@@ -9,8 +9,8 @@
       "group": "context",
       "requirement": "optional"
     },
-    "ai_approval": {
-      "description": "The human approval obtained for this operation, when the agent runtime or a gateway required one before the operation ran. Complements <code>ai_status.permission_result_id</code>, which records the runtime's own permission check outcome without identifying who decided.",
+    "ai_approvals": {
+      "description": "The approval decisions obtained for this operation, when the agent runtime or a gateway required approval before the operation ran, one element per decision. An operation that needs more than one approver, such as under a two-person rule, carries one element for each decision, so that every approver stays paired with their own status, time and channel. Record each decision once, even when it was delivered more than once. To count the people who approved the operation, count the distinct <code>approver.uid</code> values among elements whose <code>status_id</code> is Approved, not the elements; a Policy decision has no approver and adds no person. Complements <code>ai_status.permission_result_id</code>, which records the runtime's own permission check outcome without identifying who decided.",
       "group": "context",
       "requirement": "optional"
     },

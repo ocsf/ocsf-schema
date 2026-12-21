@@ -264,10 +264,11 @@
       "description": "An autonomous AI agent that performs tasks under delegated authority. Distinguished from the OCSF <code>agent</code> object, which describes security sensors such as EDR and DLP tools.",
       "type": "ai_agent"
     },
-    "ai_approval": {
-      "caption": "AI Approval",
-      "description": "The AI Approval object describes a human approval of an operation that an AI agent proposed: the request, the decision, the approver, how the approver was identified, and the channel the decision was collected through.",
-      "type": "ai_approval"
+    "ai_approvals": {
+      "caption": "AI Approvals",
+      "description": "The approval decisions recorded for an operation that an AI agent proposed, one AI Approval object per decision.",
+      "type": "ai_approval",
+      "is_array": true
     },
     "ai_capability": {
       "caption": "AI Capability",
@@ -768,6 +769,27 @@
       "caption": "Binary Data",
       "description": "The item's data in binary form.",
       "type": "bytestring_t"
+    },
+    "binding_check": {
+      "caption": "Binding Check",
+      "description": "The result of a binding check, normalized to the caption of the <code>binding_check_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "binding_check_id": {
+      "caption": "Binding Check ID",
+      "description": "The normalized result of a check, made when an action was carried out, that the action matched the content an earlier record was bound to. See specific usage.",
+      "sibling": "binding_check",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The result of the binding check is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The binding check result is not mapped. See the <code>binding_check</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "bios_date": {
       "caption": "BIOS Date",

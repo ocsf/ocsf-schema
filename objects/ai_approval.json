@@ -1,0 +1,181 @@
+{
+  "caption": "AI Approval",
+  "description": "One decision on a request to approve a single operation that an AI agent proposed, such as a tool call. Records the request presented to the approver, the decision, who decided, how the approver's identity was established, and the channel the decision was collected through, together with a fingerprint that binds the approval to the operation it covers. Each object holds one decision: an operation that needs several decisions, such as approvals from two people, carries one object per decision in the <code>ai_operation</code> profile's <code>ai_approvals</code> array. The runtime's own allow or deny outcome for the operation remains in <code>ai_status.permission_result_id</code>, and the authority the agent held remains in <code>delegation</code>. An approval of the issuance of a delegation is a different act and is not recorded here.",
+  "extends": "object",
+  "name": "ai_approval",
+  "attributes": {
+    "approver": {
+      "description": "The user who made this decision. Absent while the request is Pending, and absent when the decision was made by a policy engine without a person (<code>channel_id</code> 4), so a Policy decision does not count as a person.",
+      "requirement": "recommended"
+    },
+    "approver_verification": {
+      "description": "The method used to establish the approver's identity for this decision, normalized to the caption of the <code>approver_verification_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "approver_verification_id": {
+      "description": "The normalized identifier of the method used to establish the approver's identity for this decision. Lets a consumer distinguish an approval the identity provider verified from a click that any content in the agent's interface could have induced.",
+      "requirement": "recommended",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The method used to establish the approver's identity is unknown."
+        },
+        "1": {
+          "caption": "None",
+          "description": "The decision was accepted without establishing who made it, for example through an approve control rendered in the same session the agent writes to."
+        },
+        "2": {
+          "caption": "Existing Session",
+          "description": "The approver was identified by an authenticated session that already existed when the request was presented."
+        },
+        "3": {
+          "caption": "Re-authentication",
+          "description": "The identity provider authenticated the approver again for this decision, for example by a fresh sign-in or a multi-factor challenge."
+        },
+        "4": {
+          "caption": "Signature",
+          "description": "The approver signed the decision or the request content with a credential bound to the approver's identity."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The method is not mapped. See the <code>approver_verification</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "binding_check": {
+      "description": "The result of the binding check made when the operation ran, normalized to the caption of the <code>binding_check_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "binding_check_id": {
+      "description": "The normalized result of the check that the component running the operation, such as the agent runtime or a gateway, made at execution time: whether the operation it was about to run matched <code>fingerprint</code>. Populate only from that component's own record of the check. A consumer that compares fingerprints afterwards does not set this attribute, because a later comparison does not show whether the check was made before the operation ran. Absent means that no result was recorded; it does not show whether a check was made.",
+      "requirement": "optional",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The result of the binding check is unknown."
+        },
+        "1": {
+          "caption": "Matched",
+          "description": "The component running the operation compared it with <code>fingerprint</code> before it ran, and they matched."
+        },
+        "2": {
+          "caption": "Mismatched",
+          "description": "The component running the operation compared it with <code>fingerprint</code> before it ran, and they did not match."
+        },
+        "3": {
+          "caption": "Not Checked",
+          "description": "The component running the operation reported that it did not compare the operation with <code>fingerprint</code> before it ran."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The binding check result is not mapped. See the <code>binding_check</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "channel": {
+      "description": "The channel through which the approval request was presented and the decision collected, normalized to the caption of the <code>channel_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "channel_id": {
+      "description": "The normalized identifier of the channel through which the approval request was presented and the decision collected.",
+      "requirement": "recommended",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The channel is unknown."
+        },
+        "1": {
+          "caption": "In-Band",
+          "description": "The request was presented in the interface the agent itself writes to, such as the chat or console session of the agent. Content the agent produces can appear beside the request."
+        },
+        "2": {
+          "caption": "Out-of-Band",
+          "description": "The request was presented through a channel the agent cannot write to, such as a notification to an enrolled device or a separate approval application."
+        },
+        "3": {
+          "caption": "Workflow",
+          "description": "The decision was recorded through a ticketing, change management, or workflow system."
+        },
+        "4": {
+          "caption": "Policy",
+          "description": "The decision was made automatically by a policy engine, without a person."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The channel is not mapped. See the <code>channel</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "created_time": {
+      "description": "The time the approval was requested.",
+      "requirement": "recommended"
+    },
+    "desc": {
+      "description": "The request text presented to the approver, such as the summary of the proposed operation and its arguments.",
+      "requirement": "optional"
+    },
+    "end_time": {
+      "description": "The time the decision was recorded, or the time the request lapsed when the status is Expired.",
+      "requirement": "recommended"
+    },
+    "expiration_time": {
+      "description": "The time after which the approval no longer authorizes the operation, whether or not the operation has run.",
+      "requirement": "optional"
+    },
+    "fingerprint": {
+      "description": "The fingerprint of the canonical serialization of the operation presented to the approver, such as the capability name and its arguments. It binds the approval to the operation it covers. Whether the operation that ran was checked against it at execution time is recorded in <code>binding_check_id</code>.",
+      "requirement": "recommended"
+    },
+    "policy": {
+      "description": "The policy that required approval for this operation.",
+      "requirement": "optional"
+    },
+    "status": {
+      "description": "The approval status, normalized to the caption of the <code>status_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "requirement": "optional"
+    },
+    "status_detail": {
+      "description": "Additional detail about the decision, such as the approver's comment or the reason the request was canceled.",
+      "requirement": "optional"
+    },
+    "status_id": {
+      "description": "The normalized identifier of the approval status at the time of the event.",
+      "requirement": "required",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The approval status is unknown."
+        },
+        "1": {
+          "caption": "Pending",
+          "description": "Approval was requested and no decision has been recorded."
+        },
+        "2": {
+          "caption": "Approved",
+          "description": "The approver permitted the operation."
+        },
+        "3": {
+          "caption": "Denied",
+          "description": "The approver refused the operation."
+        },
+        "4": {
+          "caption": "Expired",
+          "description": "No decision was made before the request lapsed."
+        },
+        "5": {
+          "caption": "Canceled",
+          "description": "The request was withdrawn before a decision was made."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The approval status is not mapped. See the <code>status</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "uid": {
+      "caption": "Approval ID",
+      "description": "The unique identifier of the approval request, assigned by the system that requested approval. Every decision on the same request carries the same value, so the request, its decisions, and the approved operation can be correlated on this identifier.",
+      "requirement": "recommended"
+    }
+  }
+}

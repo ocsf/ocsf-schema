@@ -264,6 +264,12 @@
       "description": "An autonomous AI agent that performs tasks under delegated authority. Distinguished from the OCSF <code>agent</code> object, which describes security sensors such as EDR and DLP tools.",
       "type": "ai_agent"
     },
+    "ai_approvals": {
+      "caption": "AI Approvals",
+      "description": "The approval decisions recorded for an operation that an AI agent proposed, one AI Approval object per decision.",
+      "type": "ai_approval",
+      "is_array": true
+    },
     "ai_capability": {
       "caption": "AI Capability",
       "description": "The AI capability - tool, resource, or prompt - invoked in the operation described by the event.",
@@ -435,6 +441,32 @@
       "description": "A list of application objects. See specific usage.",
       "type": "application",
       "is_array": true
+    },
+    "approver": {
+      "caption": "Approver",
+      "description": "The user who made an approval decision. See specific usage.",
+      "type": "user"
+    },
+    "approver_verification": {
+      "caption": "Approver Verification",
+      "description": "The method used to establish an approver's identity, normalized to the caption of the <code>approver_verification_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "approver_verification_id": {
+      "caption": "Approver Verification ID",
+      "description": "The normalized identifier of the method used to establish an approver's identity. See specific usage.",
+      "sibling": "approver_verification",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The approver verification method is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The approver verification method is not mapped. See the <code>approver_verification</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "architecture": {
       "caption": "Architecture",
@@ -737,6 +769,27 @@
       "caption": "Binary Data",
       "description": "The item's data in binary form.",
       "type": "bytestring_t"
+    },
+    "binding_check": {
+      "caption": "Binding Check",
+      "description": "The result of a binding check, normalized to the caption of the <code>binding_check_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "binding_check_id": {
+      "caption": "Binding Check ID",
+      "description": "The normalized result of a check, made when an action was carried out, that the action matched the content an earlier record was bound to. See specific usage.",
+      "sibling": "binding_check",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The result of the binding check is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The binding check result is not mapped. See the <code>binding_check</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "bios_date": {
       "caption": "BIOS Date",
@@ -1331,6 +1384,27 @@
       "caption": "Chain ID",
       "description": "Identifier of an append-only chain, such as a forensic or audit log, that groups a sequence of attested events for independent verification. Stable for the lifetime of the chain.",
       "type": "string_t"
+    },
+    "channel": {
+      "caption": "Channel",
+      "description": "The channel, normalized to the caption of the <code>channel_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "type": "string_t"
+    },
+    "channel_id": {
+      "caption": "Channel ID",
+      "description": "The normalized identifier of a channel. See specific usage.",
+      "sibling": "channel",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The channel is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The channel is not mapped. See the <code>channel</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "channel_number": {
       "caption": "Channel Number",

@@ -93,7 +93,13 @@
     "actor": {
       "description": "The actor that performed the activity on the target file.",
       "group": "primary",
-      "requirement": "required",
+      "requirement": "recommended",
+      "profile": null
+    },
+    "ai_agent": {
+      "description": "The autonomous AI agent that performed the activity on the target file. When an agent acted, describe it here and use <code>actor</code> for the security principal the activity was authenticated or authorized as, if there is one.",
+      "group": "primary",
+      "requirement": "recommended",
       "profile": null
     },
     "connection_info": {
@@ -147,5 +153,11 @@
       "group": "primary",
       "requirement": "required"
     }
+  },
+  "constraints": {
+    "at_least_one": [
+      "actor",
+      "ai_agent"
+    ]
   }
 }

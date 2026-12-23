@@ -295,6 +295,16 @@
       "description": "The AI Status object contains per-operation outcome scalars reported by a model or agent runtime.",
       "type": "ai_status"
     },
+    "ai_tool_input": {
+      "caption": "AI Tool Input",
+      "description": "The arguments an AI agent passed to a tool it invoked, recorded as a JSON value. When the event source provides the arguments as a serialized JSON string, such as the <code>arguments</code> field of a function call, the string is deserialized exactly once and the resulting value is recorded. String values inside that result are not deserialized again, even when they contain JSON text. A serialized string that is not valid JSON is recorded unchanged as a JSON string, and arguments the source already provides in structured form are recorded as provided. When the original serialized text must be kept, it belongs in <code>raw_data</code>. This matches the OpenTelemetry GenAI <code>gen_ai.tool.call.arguments</code> attribute.",
+      "type": "json_t"
+    },
+    "ai_tool_response": {
+      "caption": "AI Tool Response",
+      "description": "The result a tool returned to the AI agent that invoked it, recorded as a JSON value. When the event source provides the result as a serialized JSON string, the string is deserialized exactly once and the resulting value is recorded. String values inside that result, such as a command's output or a file's contents, are not deserialized again, even when they contain JSON text. A result that is not valid JSON, such as plain text output, is recorded unchanged as a JSON string, and a result the source already provides in structured form is recorded as provided. When the original serialized text must be kept, it belongs in <code>raw_data</code>. This matches the OpenTelemetry GenAI <code>gen_ai.tool.call.result</code> attribute.",
+      "type": "json_t"
+    },
     "aircraft": {
       "caption": "Aircraft",
       "description": "The Aircraft object represents any aircraft or otherwise airborne asset such as an unmanned system, airplane, balloon, spacecraft, or otherwise. The Aircraft object is intended to normalized data captured or otherwise logged from active radar, passive radar, multi-spectral systems, or the Automatic Dependant Broadcast - Surveillance (ADS-B), and/or Mode S systems.",
@@ -4103,6 +4113,11 @@
       "description": "The event occurred on a personal device.",
       "type": "boolean_t"
     },
+    "is_pre_occurrence": {
+      "caption": "Is Pre-Occurrence",
+      "description": "Indicates that the event was emitted before the activity it describes took place, for example a hook that runs before a tool is invoked. <code>false</code> or absent means the activity has occurred. See specific usage.",
+      "type": "boolean_t"
+    },
     "is_privileged": {
       "caption": "Privileged",
       "description": "Indicates if the entity has elevated privileges. See specific usage.",
@@ -5511,6 +5526,11 @@
     "parent_folder": {
       "caption": "Parent Folder",
       "description": "The parent folder in which the file resides. For example: <code>c:\\windows\\system32</code>",
+      "type": "string_t"
+    },
+    "parent_instance_uid": {
+      "caption": "Parent Instance ID",
+      "description": "The instance identifier of the parent that started this instance. See specific usage.",
       "type": "string_t"
     },
     "parent_process": {
@@ -7622,7 +7642,7 @@
       "enum": {
         "0": {
           "caption": "Unknown",
-          "description": "The completion ended without the producer being able to determine why, so the state of the operation at termination is not established."
+          "description": "The completion or agent turn ended without the producer being able to determine why, so the state of the operation at termination is not established."
         },
         "1": {
           "caption": "End of Turn",
@@ -7647,6 +7667,10 @@
         "6": {
           "caption": "Sub-Agent Stop",
           "description": "The completion ended because the sub-agent performing it was stopped - the parent agent terminated the child, the child's task was cancelled, or the sub-agent's budget or step limit was exhausted - rather than because the model reached a stopping point. Distinct from <code>Session Stop</code>, which is the session or transport carrying the completion terminating. Not for use on an event that itself records a sub-agent stopping; on such an event this attribute records why that sub-agent stopped."
+        },
+        "7": {
+          "caption": "Interrupt",
+          "description": "The completion or agent turn was stopped by the user before it finished, while the session carrying it continued, so any response is incomplete. Distinct from <code>Session Stop</code>, where the session or connection carrying the completion terminated, and from <code>Content Filter</code>, where a safety or policy mechanism stopped it."
         },
         "99": {
           "caption": "Other",

@@ -1,7 +1,7 @@
 {
   "uid": 9,
   "caption": "Delegation Management",
-  "description": "Delegation Management events report the lifecycle of a delegation, as recorded by the authority that issues and manages it: a delegation being issued, updated, revoked, suspended, resumed or expiring. The <code>delegation</code> attribute identifies the delegation being managed. The <code>actor</code> is the party that performed the management activity, such as an administrator or the issuing authority itself, and is not necessarily the principal that granted the delegated authority; the principal is described by <code>user</code>. An AI agent that is the delegate is described by <code>ai_agent</code>. Events performed under a delegation carry the same <code>delegation.uid</code> through the <code>ai_operation</code> profile, so they can be correlated with the lifecycle events reported by this class.",
+  "description": "Delegation Management events report the lifecycle of a delegation, as recorded by the authority that issues and manages it: a delegation being issued, updated, revoked, suspended, resumed or expiring. The <code>delegation</code> attribute identifies the delegation being managed, and its <code>status_id</code> is the lifecycle state of the delegation after the activity. The event's own <code>status_id</code> is the outcome of the activity: a failed Revoke has an event <code>status_id</code> of Failure, and the delegation's state is unchanged. Use <code>updated_delegation</code> only for the Update activity, which changes the terms of a delegation: <code>delegation</code> is then the delegation before the change, and <code>updated_delegation</code> the delegation after it. The <code>actor</code> is the party that performed the management activity, such as an administrator or the issuing authority itself, and is not necessarily the principal that granted the delegated authority; the principal is described by <code>user</code>. Events performed under a delegation carry the same <code>delegation.uid</code> through the <code>ai_operation</code> profile, so they can be correlated with the lifecycle events reported by this class.",
   "extends": "iam",
   "name": "delegation_management",
   "attributes": {
@@ -9,36 +9,32 @@
       "enum": {
         "1": {
           "caption": "Create",
-          "description": "Issue a delegation. Use <code>delegation</code> as the delegation that was issued, including its <code>parent_uid</code> when it was created by re-delegation."
+          "description": "Issue a delegation. Use <code>delegation</code> as the delegation that was issued, including its <code>parent_uid</code> when it was created by re-delegation. On success, the delegation's state is Active."
         },
         "2": {
           "caption": "Update",
-          "description": "Change the terms of a delegation, such as its scopes or expiration time. The updated delegation details should be populated in the <code>updated_delegation</code> attribute."
+          "description": "Change the terms of a delegation, such as its scopes or expiration time. Use <code>delegation</code> as the delegation before the change and <code>updated_delegation</code> as the delegation after it. The delegation's state is unchanged."
         },
         "3": {
           "caption": "Revoke",
-          "description": "Withdraw a delegation before it expires. A revoked delegation conveys no further authority and is not reinstated. Revoking a delegation also ends the authority of delegations re-delegated from it; a source that does not report a separate Revoke for each of them is not stating that they remain valid."
+          "description": "Withdraw a delegation before it expires. On success, the delegation's state is Revoked. A revoked delegation conveys no further authority and is not reinstated. Revoking a delegation also ends the authority of delegations re-delegated from it; a source that does not report a separate Revoke for each of them is not stating that they remain valid."
         },
         "4": {
           "caption": "Suspend",
-          "description": "Temporarily withhold the authority conveyed by a delegation. A suspended delegation may be reinstated with <code>Resume</code>."
+          "description": "Temporarily withhold the authority conveyed by a delegation. On success, the delegation's state is Suspended. Suspending a delegation also withholds the authority of delegations re-delegated from it. A suspended delegation may be reinstated with <code>Resume</code>."
         },
         "5": {
           "caption": "Resume",
-          "description": "Reinstate a suspended delegation."
+          "description": "Reinstate a suspended delegation. On success, the delegation's state is Active. Resuming a delegation restores the authority of delegations re-delegated from it, unless a re-delegated delegation was itself suspended or revoked."
         },
         "6": {
           "caption": "Expire",
-          "description": "Record that a delegation reached its <code>expiration_time</code> and no longer conveys authority. Use only when the source reports the expiry as an event. Consumers determine expiry from <code>expiration_time</code>; the absence of an Expire event does not indicate that the delegation remains valid."
+          "description": "Record that a delegation reached its <code>expiration_time</code> and no longer conveys authority. On success, the delegation's state is Expired. Use only when the source reports the expiry as an event. Consumers determine expiry from <code>expiration_time</code>; the absence of an Expire event does not indicate that the delegation remains valid."
         }
       }
     },
-    "ai_agent": {
-      "description": "The AI agent that is the delegate of <code>delegation</code>. Populate when the delegated authority is granted to an AI agent.",
-      "profile": "ai_operation"
-    },
     "delegation": {
-      "description": "The delegation that is the target of the activity.",
+      "description": "The delegation that is the target of the activity. Its lifecycle state is the state after the activity; for the Update activity, it is the delegation before the change.",
       "group": "primary",
       "requirement": "required",
       "profile": null
@@ -49,7 +45,7 @@
       "requirement": "optional"
     },
     "updated_delegation": {
-      "description": "The intended state of the <code>delegation</code> after the update. On <code>Success</code>, represents the actual post-update state.",
+      "description": "The delegation after an Update activity changed its terms. Populate only for the Update activity. When the event's <code>status_id</code> is <code>1</code> (Success), this is the actual post-update delegation; otherwise it is the intended state that the update attempted to apply.",
       "group": "primary",
       "requirement": "recommended"
     },

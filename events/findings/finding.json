@@ -1,7 +1,7 @@
 {
   "caption": "Finding",
   "category": "findings",
-  "description": "The Finding event is a generic event that defines a set of attributes available in the Findings category.",
+  "description": "The Finding event is a generic event that defines a set of attributes available in the Findings category. When the <code>ai_operation</code> profile is applied, <code>ai_status</code> and <code>message_context</code> describe a single model call, so they belong on the events the finding is based on, which <code>finding_info.related_events</code> can reference, rather than on the finding.",
   "extends": "base_event",
   "name": "finding",
   "profiles": [
@@ -39,6 +39,14 @@
       "description": "The AI agent whose behavior the finding is about: the agent whose actions were observed and evaluated. The producer of the finding is described by <code>metadata.product</code> and <code>finding_info.analytic</code>. An AI agent that the finding affects or assesses as a resource, rather than one whose actions are evaluated, belongs in <code>resources</code> as <code>resource_details.ai_agent</code>. Populate when the finding concerns the behavior of an AI agent.",
       "profile": "ai_operation"
     },
+    "ai_capability": {
+      "description": "The AI capability the finding concerns: a tool, resource, or prompt, in the sense of the MCP primitives, such as a tool that the evaluated AI agent invoked.",
+      "profile": "ai_operation"
+    },
+    "ai_model": {
+      "description": "The AI model the finding concerns. When the finding concerns an AI agent, model identity is carried within <code>ai_agent.ai_model</code> instead.",
+      "profile": "ai_operation"
+    },
     "comment": {
       "description": "A user provided comment about the finding.",
       "group": "context",
@@ -67,6 +75,10 @@
       "group": "context",
       "requirement": "optional",
       "profile": null
+    },
+    "delegation": {
+      "description": "The delegation the finding concerns, such as the delegated authority under which the evaluated AI agent acted.",
+      "profile": "ai_operation"
     },
     "device": {
       "description": "Describes the affected device/host. It can be used in conjunction with <code>resources</code> or when there are multiple devices affected. E.g. The role of the device as target or actor, specific details about a cloud resource compute instance, etc.<p>If a single device is the source of the finding, use the <code>Host</code> profile and populate <code>device</code>.</p>",

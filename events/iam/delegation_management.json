@@ -1,7 +1,7 @@
 {
   "uid": 9,
   "caption": "Delegation Management",
-  "description": "Delegation Management events report the lifecycle of a delegation, as recorded by the authority that issues and manages it: a delegation being issued, updated, revoked, suspended, resumed or expiring. The <code>delegation</code> attribute identifies the delegation being managed, and its <code>status_id</code> is the lifecycle state of the delegation after the activity. The event's own <code>status_id</code> is the outcome of the activity: a failed Revoke has an event <code>status_id</code> of Failure, and the delegation's state is unchanged. Use <code>updated_delegation</code> only for the Update activity, which changes the terms of a delegation: <code>delegation</code> is then the delegation before the change, and <code>updated_delegation</code> the delegation after it. The <code>actor</code> is the party that performed the management activity, such as an administrator or the issuing authority itself, and is not necessarily the principal that granted the delegated authority; the principal is described by <code>user</code>. Events performed under a delegation carry the same <code>delegation.uid</code> through the <code>ai_operation</code> profile, so they can be correlated with the lifecycle events reported by this class.",
+  "description": "Delegation Management events report the lifecycle of a delegation, as recorded by the authority that issues and manages it: a delegation being issued, updated, revoked, suspended, resumed or expiring. The <code>delegation</code> attribute identifies the delegation being managed, and its <code>status_id</code> is the lifecycle state of the delegation after the activity. The event's own <code>status_id</code> is the outcome of the activity: a failed Revoke has an event <code>status_id</code> of Failure, and the delegation's state is unchanged. Use <code>updated_delegation</code> only for the Update activity, which changes the terms of a delegation: <code>delegation</code> is then the delegation before the change, and <code>updated_delegation</code> the delegation after it. The <code>actor</code> is the party that performed the management activity, such as an administrator or the issuing authority itself, and is not necessarily the principal that granted the delegated authority; the principal is described by <code>principal</code>, and the party that receives the delegated authority by <code>delegate</code>. Either party may be an AI agent: describe its security identity in <code>actor</code> and the agent in <code>ai_agent</code>, within <code>principal</code> or <code>delegate</code>. The event-level <code>ai_agent</code> is the agent that performed the management activity, if any. Events performed under a delegation carry the same <code>delegation.uid</code> through the <code>ai_operation</code> profile, so they can be correlated with the lifecycle events reported by this class.",
   "extends": "iam",
   "name": "delegation_management",
   "attributes": {
@@ -33,6 +33,11 @@
         }
       }
     },
+    "delegate": {
+      "description": "The party that receives the delegated authority, such as an application, service account or AI agent.",
+      "group": "primary",
+      "requirement": "recommended"
+    },
     "delegation": {
       "description": "The delegation that is the target of the activity. Its lifecycle state is the state after the activity; for the Update activity, it is the delegation before the change.",
       "group": "primary",
@@ -44,13 +49,13 @@
       "group": "context",
       "requirement": "optional"
     },
-    "updated_delegation": {
-      "description": "The delegation after an Update activity changed its terms. Populate only for the Update activity. When the event's <code>status_id</code> is <code>1</code> (Success), this is the actual post-update delegation; otherwise it is the intended state that the update attempted to apply.",
+    "principal": {
+      "description": "The party that granted the delegated authority, such as a user or, for a re-delegation, the delegate of the parent delegation.",
       "group": "primary",
       "requirement": "recommended"
     },
-    "user": {
-      "description": "The principal that granted the delegated authority, when the principal is a user.",
+    "updated_delegation": {
+      "description": "The delegation after an Update activity changed its terms. Populate only for the Update activity. When the event's <code>status_id</code> is <code>1</code> (Success), this is the actual post-update delegation; otherwise it is the intended state that the update attempted to apply.",
       "group": "primary",
       "requirement": "recommended"
     }

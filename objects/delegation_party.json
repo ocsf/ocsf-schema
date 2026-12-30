@@ -1,0 +1,22 @@
+{
+  "caption": "Delegation Party",
+  "description": "A party to a delegation, either the principal that grants delegated authority or the delegate that receives it. Describe the party's security identity, such as a user, service account or workload identity, in <code>actor</code>. When the party is an AI agent, also describe the agent in <code>ai_agent</code>.",
+  "extends": "object",
+  "name": "delegation_party",
+  "attributes": {
+    "actor": {
+      "description": "The security identity of the party, such as the user that grants the delegation or the service or workload identity of an agent that receives it.",
+      "requirement": "recommended"
+    },
+    "ai_agent": {
+      "description": "The AI agent, when the party is an AI agent.",
+      "requirement": "recommended"
+    }
+  },
+  "constraints": {
+    "at_least_one": [
+      "actor",
+      "ai_agent"
+    ]
+  }
+}
